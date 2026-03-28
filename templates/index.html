@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Final Project | Book Explorer</title>
+    <!-- We use Tailwind CSS for instant professional styling without extra files -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-10">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-12 border-b border-slate-700 pb-6">
+            <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
+                Data Crawler Dashboard
+            </h1>
+            <p class="mt-4 text-slate-400 text-lg italic">The final build: 1,000 books processed and served.</p>
+        </header>
+
+        <!-- Search Section Logic -->
+        <div class="flex gap-4 mb-10">
+            <input id="searchInput" type="text" placeholder="Type a book title (e.g. 'Light', 'Secret')..." 
+                   class="flex-1 bg-slate-800 border border-slate-700 p-4 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+            <button onclick="searchBooks()" 
+                    class="bg-blue-600 hover:bg-blue-500 px-8 py-4 rounded-xl font-bold uppercase tracking-wider transition-colors shadow-lg shadow-blue-900/20">
+                Search DB
+            </button>
+        </div>
+
+        <!-- Book Display Logic -->
+        <div id="bookList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- JavaScript will inject cards here -->
+        </div>
+    </div>
+
+    <script>
+        // The "Brain" of the Frontend: This function talks to your Python API
+        async function searchBooks() {
+            const query = document.getElementById('searchInput').value;
+            const container = document.getElementById('bookList');
+            
+            container.innerHTML = `<div class="col-span-full text-center py-20 text-slate-500">Scanning Database...</div>`;
+
+            try {
+                // Logic: Fetching the data from your FastAPI '/books' endpoint
+                const response = await fetch(`/books?title=${query}`);
+                const data = await response.json();
+
+                container.innerHTML = ""; // Clear the loading message
+
+                if (data.data.length === 0) {
+                    container.innerHTML = `<p class="col-span-full text-center text-red-400">No books found matching that name.</p>`;
+                    return;
+                }
+
+                // Logic: Loop through each book and create a 'Card' in the browser
+                data.data.forEach(book => {
+                    const card = `
+                        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 hover:border-blue-500 transition-all shadow-xl group">
+                            <h3 class="text-xl font-bold text-blue-300 group-hover:text-blue-200">${book.title}</h3>
+                            <div class="mt-4 flex justify-between items-center">
+                                <span class="text-2xl font-mono text-emerald-400 font-bold">£${book.price}</span>
+                                <span class="text-xs uppercase px-2 py-1 bg-slate-700 rounded text-slate-300">${book.availability}</span>
+                            </div>
+                        </div>`;
+                    container.innerHTML += card;
+                });
+            } catch (err) {
+                container.innerHTML = `<p class="text-red-500">Error connecting to Python Backend.</p>`;
+            }
+        }
+
+        // Logic: Automatically run the search when the page loads so it's not empty
+        window.onload = searchBooks;
+    </script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+==================
+WEB SCRAPING
+==================
+BROWSER->HTTP REQUEST->SERVER
+SERVER->SENDS HTML->BROWSER RENDERS WEBPAGE
+
+HTTP DELIVERS THE WEBPAGE, HTML DEFINES WHAT A WEBPAGE LOOKS LIKE
+
+pipeline:
+-send http request to website
+-receive html page
+-parse the html
+-extract required data
+-store data(csv/json/database)
+
+<!-- Website → HTTP request → get HTML
+HTML → parser → find tags/classes
+Extract → titles/prices/links
+Save → CSV / JSON -->
+
+tools used--
+requests, BeautifulSoup, Selenium, Pandas/csv/json
+
+crawling----
+start_url
+   ↓
+extract all links
+   ↓
+visit each link
+   ↓
+scrape data
+   ↓
+repeat
+e.g. google
+
+crawling=find pages, scraping=extract data from pages
+
+=====main methods=====
+GET     → retrieve page
+POST    → send data
+
+=====important response codes====
+200 → success
+403 → forbidden
+404 → page not found
+429 → too many requests (rate limited)
+500 → server error
+
+-----important request headers----
+User-Agent
+Accept
+Cookies
+Authorization (sometimes)
+===without headers many sites block bots===
+
+===HTML STRUCTURE(DOM)===
+every webpage has a DOM tree
+example
+<div class="product">
+   <h2>Product name</h2>
+   <span class="price">$50</span>
+</div>
+
+--u scrape elements by--
+tag
+class
+id
+css selector
+
+--extraction example--
+soup.find("h2")
+soup.find_all("div", class="product")
+
+===
+static vs dynamic websites
+===
+static->data exists in html
+requests+beautifulSoup
+
+dynamic pages--> content loads via javascript APIs
+ex- amazon, linkedin, instagram, most modern sites
+
+--solutions--
+selenium(browser automation)
+playwright
+Or scrape the API directly
+
+----pagination handling---->
+most sites split data across pages
+
+Urls often look like:
+site.com/products?page=1
+
+---scraper must loop through pages
+example logic--
+for page in range(1, 20):
+    url = f"site.com/products?page={page}"
+
+---crawling(kink discovery)---
+category page
+    ↓
+product page
+    ↓
+reviews page
+
+---crawler workflow---
+collect links
+visit links
+extract data
+repeat
+
+---data cleaning---
+raw scraped data is messy
+example scraped text--"\n   $199.99  \n"
+
+--cleaning methods--
+.strip()
+.replace()
+regex
+normalization
+example-
+price = price_text.strip().replace("$","")
+
+---data storage---
+CSV-beginner
+JSON
+SQLite--intermediate
+PostgreSQL---advanced
+MongoDB
+
+===error handling===
+network errors
+timeouts
+rate limits
+missing elements
+
+==rate limiting==
+If you hammer a server:
+1000 requests per second
+you will get:
+429 Too Many Requests
+IP blocked
+Solution:
+time.sleep(1)
+
+==robots.txt==
+Every site has:
+website.com/robots.txt
+Example rules:
+User-agent: *
+Disallow: /private
+
+Meaning scrapers shouldn't access that path.
+Respecting it is ethical scraping.
+
+==anti-bot protection==
+large sites use:
+cloudfare
+captcha
+Ip blocking
+javascript fingerprinting
+we'll avoid it for beginner project for now
+
+==scraper architecture==
+scraper_project
+│
+├── main.py
+├── scraper.py
+├── parser.py
+├── storage.py
+├── utils.py
+└── database.db
+
+responsibilities
+main.py      → run scraper
+scraper.py   → send requests
+parser.py    → extract HTML data
+storage.py   → save data
+utils.py     → helpers
+
+==logging==
+example:
+Scraping page 5
+Extracted 20 products
+Saved to database
+//tool used is loging module
+
+//first we will create a bookstocrape crawler
+it will scrape===
+book title
+price
+rating
+availability
+category
+
+handles---
+pagination
+✔ crawling book pages
+✔ data cleaning
+✔ CSV storage
+✔ SQLite database
+✔ logging
+✔ error handling
+
+//then we make a job listing scraper--
+job title
+company
+location
+salary
+
+//then a news crawler
+
+//skills teaching in this project
+HTTP
+HTML parsing
+crawling
+pagination
+data pipelines
+databases
+error handling
+project architecture
+
+book-scraper/
+│
+├── main.py
+├── crawler.py
+├── parser.py
+├── database.py
+├── models.py
+├── logger.py
+└── config.py
+
+=====
+CORE CONCEPTS
+ULTRA BRIEF NOTES
+=====
+WEB SCRAPING PIPELINE
+HTTP request → get HTML → parse DOM → extract data → clean → store
+
+tools:
+requests
+beautifulSoup
+lxml
+
+WEB CRAWLING
+workflow example:
+start URL
+↓
+extract links
+↓
+visit links
+↓
+repeat
+
+BREADTH FIRST CRAWLING(BFS):
+crawler visits pages level by level
+example:
+Homepage
+ ├─ page1
+ ├─ page2
+ └─ page3
+advantages:
+balanced exploration
+avoids deep loops
+better coverage
+
+
+QUEUE BASED CRAWLING
+crawler keeps URLs in queue
+enqueue(start_url)
+
+while queue not empty:
+    url = dequeue()
+    scrape(url)
+    add new links to queue
+prevents losing track of pages
+
+PAGINATION HANDLING--
+many websites split content across pages
+example URLs
+page1
+page2
+page3
+crawler logic:
+detect next page link
+continue until last page
+
+DATA CLEANING
+raw scrapped data is messyy
+cleaning:
+strip whitespace
+remove currency symbols
+normalize formats
+
+======
+FINAL PROJECT ARCHITECTURE
+======
+advanced-web-crawler/
+│
+├── main.py
+├── crawler.py
+├── parser.py
+├── database.py
+├── models.py
+├── config.py
+├── logger.py
+├── utils.py
+│
+├── data/
+│   └── books.db
+│
+└── logs/
+    └── scraper.log
+
+WHAT EACH FILE DOES--
+===main.py===
+entry point of the program
+>responsibilities
+start crawler
+initialize database
+start logging
+run scraping process
+>>just like a controller
+
+===crawler.py===
+>this is the core engine
+>responsibilities
+visit pages
+handle pagination
+manage URL queue
+avoid visiting same page twice
+>>implements
+queue-based crawling
+BFS crawling
+
+===parser.py===
+>responsible for extracting data from Html
+eg::extract book title
+extract price
+extract rating
+extract availability
+
+uses beautifulsoup
+
+===database.py===
+>handles all database operations
+>functions::
+create database
+create tables
+insert books
+check duplicates
+
+uses sqlite
+
+===models.py===
+>defines data structures
+>example
+Book
+ ├ title
+ ├ price
+ ├ rating
+ └ availability
+>keeps data organised
+
+===config.py===
+>stores configuration variables
+ex:
+BASE_URL
+REQUEST_DELAY
+MAX_PAGES
+DATABASE_PATH
+>avoids hardcoding values everywhere
+
+===logger.py===
+>handles logging system
+>tracks:
+pages scraped
+books extracted
+errors
+timeouts
+>output logs to:
+logs/scraper.log
+
+===utils.py===
+>helper functions
+examples:
+clean_price()
+normalize_text()
+validate_url()
+
+==data folder- stores scraped data==
+==los folder- contains program activity==
+==scraper workflow==
+main.py
+   ↓
+crawler starts
+   ↓
+fetch page HTML
+   ↓
+parser extracts data
+   ↓
+clean data
+   ↓
+save to database
+   ↓
+find new links
+   ↓
+add to crawl queue
+   ↓
+repeat
+
+===
+skills this architecture demonstrates
+===
+software architecture
+data pipelines
+web crawling algorithms
+database integration
+logging systems
+error handling
+clean modular design
+
+
+
+'''
+What a Virtual Environment (venv) Is
+
+A virtual environment is an isolated Python workspace for a project.
+
+Without venv:
+
+Python (global)
+ ├ requests
+ ├ pandas
+ ├ flask
+ ├ random libraries
+
+All projects share the same packages → version conflicts happen.
+With venv:
+
+project/
+ ├ venv/
+ ├ main.py
+ ├ requirements.txt
+
+Each project has its own Python packages.
+
+Benefits:
+
+clean dependency management
+no conflicts
+reproducible projects
+professional GitHub repos
+
+
+'''
+
+=========
+PARSER.PY 
+=========
+takes a giant, messy wall of HTML text,and turn it into a 
+clean code, organized list of python dictionaries, that u can actually use.
+think pf BeautifulSoup as a pair of "smart glasses" which helps python understand
+HTML pages.
+
+
+#drink milk_map
+
+"""
+utf is the universal translator, stands fro unicode 
+transformation format(8-bit).
+with: This is a "Smart Manager." It tells Python: "Open this file, let me do my work, and the second I'm done,
+close it automatically so I don't leave it hanging."
+
+mode='w': This stands for Write. If the file doesn't exist, Python creates it. If it does, Python wipes it clean to start fresh.
+newline='': This prevents Windows from adding an extra blank line between every row in your Excel sheet
+"""
+
